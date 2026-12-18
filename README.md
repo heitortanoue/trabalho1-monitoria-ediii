@@ -1,41 +1,38 @@
-
-# Arquivos binários
-> *Trabalho 1 de Estrutura de Dados III (SCC0607) - 2023/2*
-
+# Binary Files
+> *Assignment 1 for Data Structures III (SCC0607) - 2023/2*
 
 ![C](https://img.shields.io/badge/c-%2300599C.svg?style=for-the-badge&logo=c&logoColor=white)
 
-Este trabalho tem como objetivo armazenar dados em um arquivo binário, bem como desenvolver funcionalidades para a manipulação desses dados.
+This assignment stores structured data in a binary file and implements functionalities to manipulate that data.
 
+## Structure
 
-## Estrutura
-
-O arquivo final é composto por um cabeçalho (que ocupa uma página de disco inteira) e *n* registros.
+The output file consists of a header (occupying an entire disk page) and *n* records.
 ```c
-// Quantidade de bytes do registro de dados
+// Number of bytes in a data record
 #define TAM_REGISTRO 76
-// Quantidade de bytes da parte fixa do registro
+// Number of bytes in the fixed-size part of a record
 #define TAM_REGISTRO_FIXO 21
 ```
 ```c
-// Caractere padrao para preencher bytes vazios do registro
+// Default character to pad unused record bytes
 #define LIXO '$'
-// Caracteres padrao para remocao logica
+// Default flags for logical deletion
 #define REMOVIDO '1'
 #define NAO_REMOVIDO '0'
 ```
 
-### Cabeçalho
+### Header
 
-O registro de cabeçalho deve conter os seguintes campos:
-- *status*: indica se o arquivo de dados está consistente. Pode assumir os valores ‘0’ (inconsistente) ou ‘1’ (consistente).
-- *proxRRN*: indica o próximo RRN a ser inserido no arquivo de dados.
-- *nroTecnologias*: indica o número de tecnologias únicas (de Origem) presentes no arquivo de dados.
-- *nroParesTecnologias*: indica o número de registros de dados presentes no arquivo de dados.
+The header record contains the following fields:
+- *status*: indicates whether the data file is consistent. Can take the values `'0'` (inconsistent) or `'1'` (consistent).
+- *proxRRN*: indicates the next RRN to be inserted into the data file.
+- *nroTecnologias*: indicates the number of unique (origin) technologies present in the data file.
+- *nroParesTecnologias*: indicates the number of data records present in the data file.
 
-#### Estrutura do cabeçalho
+#### Header Struct
 ```c
-// Tamanho fixo de 13 bytes
+// Fixed size of 13 bytes
 typedef struct {
     char status;
     int proxRRN;
@@ -44,36 +41,36 @@ typedef struct {
 } Cabecalho;
 ```
 
-### Registros
+### Records
 
-Os registros de dados são de tamanho fixo, com campos de tamanho fixo e campos de tamanho variável. Para os campos de tamanho variável, deve ser especificado o tamanho.
-Os campos de tamanho fixo são definidos da seguinte forma:
-- *grupo*: inteiro de 4 bytes.
-- *popularidade*: inteiro de 4 bytes.
-- *peso*: inteiro de 4 bytes.
-- *tamanhoTecnologiaOrigem*: inteiro de 4 bytes.
-- *tamanhoTecnologiaDestino*: inteiro de 4 bytes.
+Data records have a fixed total size, containing fixed-size fields and variable-size fields. For variable-size fields, their length must be specified.
+The fixed-size fields are defined as follows:
+- *grupo*: 4-byte integer.
+- *popularidade*: 4-byte integer.
+- *peso*: 4-byte integer.
+- *tamanhoTecnologiaOrigem*: 4-byte integer.
+- *tamanhoTecnologiaDestino*: 4-byte integer.
 
-Os campos de tamanho variável são definidos da seguinte forma:
-- *tecnologiaOrigem*: string de tamanho variável.
-- *tecnologiaDestino*: string de tamanho variável.
+The variable-size fields are defined as follows:
+- *tecnologiaOrigem*: variable-length string.
+- *tecnologiaDestino*: variable-length string.
 
-Adicionalmente, os seguintes campos de tamanho fixo também compõem cada registro. Esses campos de controle são necessários para o gerenciamento de registros logicamente removidos.
-- *removido*: indica se o registro está logicamente removido. Pode assumir os valores ‘1’, para indicar que o registro está marcado como logicamente removido, ou ‘0’, para indicar que o registro não está marcado como removido.
+Additionally, the following fixed-size control field is part of each record to manage logically deleted records:
+- *removido*: indicates whether the record is logically deleted (`'1'` for logically deleted, `'0'` for active).
 
-#### Estrutura do registro
+#### Record Struct
 ```c
 typedef struct {
     int tamanho;
     char* string;
 } StringVariavel;
 
-// tamanho fixo de 76 bytes
+// fixed size of 76 bytes
 typedef struct {
-    // campos de controle
+    // control fields
     char removido;
 
-    // conteudo
+    // content
     int grupo;
     int popularidade;
     int peso;
@@ -81,21 +78,22 @@ typedef struct {
     StringVariavel tecnologiaDestino;
 } Registro;
 ```
-## Funcionalidades
+
+## Features
 
 ### Create Table
-Cria uma tabela com os campos especificados com base em um arquivo .CSV e gera de saída um arquivo .BIN
+Creates a table with the specified fields from a `.CSV` file and outputs a `.BIN` file:
 ```
-1 [nome-arquivo-entrada-csv] [nome-arquivo-saida-bin]
+1 [input-csv-filename] [output-bin-filename]
 ```
-A saída é o valor da **função binarioNaTela**, cedida pela professora para correção do trabalho.
+Outputs the result of the **`binarioNaTela` function**, provided by the instructor for grading.
 
 ### Select From
-Imprime todos os registros de uma arquivo .BIN
+Prints all records from a `.BIN` file:
 ```
-2 [nome-arquivo-entrada-bin]
+2 [input-bin-filename]
 ```
-Exemplo de saída:
+Example output:
 ```
 OBJECTIVE-C, 4, 47, XCODE, 5
 SWIFT, 4, 64, XCODE, 6
@@ -105,14 +103,13 @@ JSON, 6, 25, XML, 44
 ```
 
 ### Select Where
-Imprime todos os registros que contém o(s) campo(s) especificado(s).
+Prints all records matching the specified field filter(s):
 ```
-3 [nome-arquivo-entrada-bin] [quantidade-de-filtros]
-[campo1] [valor1]
+3 [input-bin-filename] [number-of-filters]
+[field1] [value1]
 [...] [...]
 ```
-Exemplo de entrada onde são filtrados os registros com campos grupo == 3,
-popularidade == 14 e nomeTecnologiaOrigem == "AZURE"
+Example input filtering records where `grupo == 3`, `popularidade == 14`, and `nomeTecnologiaOrigem == "AZURE"`:
 
 ```
 3 binario8.bin 3
@@ -122,38 +119,35 @@ nomeTecnologiaOrigem "AZURE"
 ```
 
 ### Select RRN
-Imprime o registro de um determinado RRN.
+Prints the record at a given RRN:
 ```
-4 [nome-arquivo-entrada-bin] [RRN]
+4 [input-bin-filename] [RRN]
 ```
 
+## Running Locally
 
-## Rodando localmente
-
-Clone o projeto
+Clone the project:
 
 ```bash
   git clone https://github.com/heitortanoue/trabalho1-monitoria-ediii
 ```
 
-Compile o código
+Compile the code:
 
 ```bash
   make all
 ```
 
-Rode o código
+Run the code:
 
 ```bash
   make run
 ```
 
-
-## Autor
+## Author
 
 - [@heitortanoue](https://www.github.com/heitortanoue)
 
-
-## Licença
+## License
 
 [MIT](https://choosealicense.com/licenses/mit/)
